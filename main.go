@@ -17,3 +17,15 @@ func main() {
 //Data
 
 const maxBytes = 5 << 20
+
+//Data structs
+
+type ImageUrl struct {
+	Url string
+}
+
+type SendTypeAndImage {
+	Type string
+	Image_Url ImageUrl
+	
+}

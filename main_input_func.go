@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"encoding/base64"
 	"errors"
 	"fmt"
 	"image"
@@ -11,10 +12,12 @@ import (
 	"io"
 	"net/http"
 )
+
 //Main input func
 
 var picture image.Image
 var format string
+var base64_string string
 
 func POSTInputImage(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
@@ -36,12 +39,15 @@ func POSTInputImage(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	base64_string = ImageToBytes(body)
+
 	picture, format, err = BytesToImage(body)
 	if err != nil {
 		http.Error(w, "Error making image from bytes", http.StatusInternalServerError)
 		return
 	}
 	w.WriteHeader(http.StatusOK)
+	w.Write([]byte(base64_string))
 	fmt.Printf("Format: %s, Size: %v\n", format, picture.Bounds())
 }
 
@@ -54,4 +60,13 @@ func BytesToImage(data []byte) (image.Image, string, error) {
 	}
 
 	return image, format, nil
+}
+
+func ImageToBytes(data []byte) string {
+	base64_str := base64.RawURLEncoding.EncodeToString(data)
+	return base64_str
+}
+
+func SendMMLImage(format string, image image.Image) {
+
 }
