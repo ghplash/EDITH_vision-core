@@ -66,7 +66,3 @@ func ImageToBytes(data []byte) string {
 	base64_str := base64.RawURLEncoding.EncodeToString(data)
 	return base64_str
 }
-
-func SendMMLImage(format string, image image.Image) {
-
-}

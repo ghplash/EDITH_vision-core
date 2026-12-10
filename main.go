@@ -20,12 +20,47 @@ const maxBytes = 5 << 20
 
 //Data structs
 
+// Requesr to LLM
+type LLMRequest struct {
+	Model       string
+	Messages    []Message
+	MaxTokens   int
+	Temperature float64
+}
+
+type Message struct {
+	Role    string
+	Content any
+}
+
+type ContentPart struct {
+	Type  string
+	Text  string
+	Image *ImageUrl
+}
+
 type ImageUrl struct {
 	Url string
 }
 
-type SendTypeAndImage {
-	Type string
-	Image_Url ImageUrl
-	
+// Responce from LLM
+
+type LLMResponce struct {
+	ID      string
+	Choices []Choice
+	Error   *APIError
+}
+
+type Choice struct {
+	Message ResponceMessage
+}
+
+type ResponceMessage struct {
+	Role    string
+	Content string
+}
+
+type APIError struct {
+	Message string
+	Type    string
 }
