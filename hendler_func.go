@@ -10,6 +10,7 @@ import (
 	_ "image/jpeg"
 	_ "image/png"
 	"io"
+	"log"
 	"net/http"
 )
 
@@ -20,9 +21,34 @@ var format string
 var base64_string string
 
 func POSTInputImage(w http.ResponseWriter, r *http.Request) {
-	if r.Method != http.MethodPost {
-		http.Error(w, "Method can be only POST", http.StatusMethodNotAllowed)
+	body, err := ValidatePOSTHendler(w, r)
+	if err != nil {
+		w.WriteHeader(400)
+	}
+	base64_string = ImageToBytes(body)
+
+	picture, format, err = BytesToImage(body)
+	if err != nil {
+		http.Error(w, "Error making image from bytes", http.StatusInternalServerError)
 		return
+	}
+
+	req := CreateReqToLLM(base64_string)
+	_, err = SendReqToLLM(req)
+	if err != nil {
+		w.WriteHeader(500)
+		log.Fatalf("Error with sending request to LLM")
+	}
+
+	w.WriteHeader(200)
+	w.Write([]byte("Soon we could send response from LLM"))
+
+	fmt.Printf("Format: %s, Size: %v\n", format, picture.Bounds())
+}
+
+func ValidatePOSTHendler(w http.ResponseWriter, r *http.Request) ([]byte, error) {
+	if r.Method != http.MethodPost {
+		return nil, errors.New("Method could be only POST")
 	}
 
 	r.Body = http.MaxBytesReader(w, r.Body, maxBytes)
@@ -32,23 +58,11 @@ func POSTInputImage(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		var maxBytesErr *http.MaxBytesError
 		if errors.As(err, &maxBytesErr) {
-			http.Error(w, "Request size exceeds 5 MB", http.StatusBadRequest)
-			return
+			return nil, err
 		}
-		http.Error(w, "Error reading request", http.StatusBadRequest)
-		return
+		return nil, err
 	}
-
-	base64_string = ImageToBytes(body)
-
-	picture, format, err = BytesToImage(body)
-	if err != nil {
-		http.Error(w, "Error making image from bytes", http.StatusInternalServerError)
-		return
-	}
-	w.WriteHeader(http.StatusOK)
-	w.Write([]byte(base64_string))
-	fmt.Printf("Format: %s, Size: %v\n", format, picture.Bounds())
+	return body, nil
 }
 
 //Auxiliary functions

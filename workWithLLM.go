@@ -19,14 +19,14 @@ func CreateReqToLLM(base64Image string) LLMRequest {
 		Messages: []Message{
 			{
 				Role:    "system",
-				Content: "What's up",
+				Content: "Отвечай кратко, строго по делу максимум 1-2 предложениями.",
 			},
 			{
 				Role: "user",
 				Content: []ContentPart{
 					{
 						Type: "text",
-						Text: "What is it?",
+						Text: "Что ты видишь на картинке?",
 					},
 					{
 						Type: "image_url",
@@ -52,10 +52,10 @@ func GetAPIKey() (string, error) {
 	return apiKey, nil
 }
 
-func SendReqToLLM(request LLMRequest) error {
+func SendReqToLLM(request LLMRequest) (*http.Response, error) {
 	data, err := json.Marshal(request)
 	if err != nil {
-		return err
+		return nil, err
 	}
 
 	client := &http.Client{
@@ -64,22 +64,26 @@ func SendReqToLLM(request LLMRequest) error {
 
 	req, err := http.NewRequest("POST", "https://api.mistral.ai/v1/chat/completions", bytes.NewBuffer(data))
 	if err != nil {
-		return err
+		return nil, err
 	}
 
 	apiKey, err := GetAPIKey()
 	if err != nil {
-		return err
+		return nil, err
 	}
 
 	req.Header.Set("Content-Type", "aplicartion/json")
-	req.Header.Set("Authorization", "Bearer " + apiKey)
+	req.Header.Set("Authorization", "Bearer "+apiKey)
 
 	resp, err := client.Do(req)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	defer resp.Body.Close()
 
-	return nil
+	return resp, nil
+}
+
+func TakeRespFromLLM(response *http.Response) error {
+	return bytes.ErrTooLarge
 }

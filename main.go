@@ -7,6 +7,7 @@ import (
 
 func main() {
 	http.HandleFunc("/sendImage", POSTInputImage)
+
 	fmt.Println("Starting server in port :1010")
 	err := http.ListenAndServe(":1010", nil)
 	if err != nil {
@@ -45,17 +46,17 @@ type ImageUrl struct {
 
 // Responce from LLM
 
-type LLMResponce struct {
+type LLMResponse struct {
 	ID      string
 	Choices []Choice
 	Error   *APIError
 }
 
 type Choice struct {
-	Message ResponceMessage
+	Message ResponseMessage
 }
 
-type ResponceMessage struct {
+type ResponseMessage struct {
 	Role    string
 	Content string
 }
