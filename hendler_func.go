@@ -10,7 +10,6 @@ import (
 	_ "image/jpeg"
 	_ "image/png"
 	"io"
-	"log"
 	"net/http"
 )
 
@@ -33,11 +32,15 @@ func POSTInputImage(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	req := CreateReqToLLM(base64_string)
+	req, err := CreateReqToLLM(base64_string)
+	if err != nil {
+		http.Error(w, "Error with creating LLMReq", http.StatusInternalServerError)
+		return
+	}
 	_, err = SendReqToLLM(req)
 	if err != nil {
-		w.WriteHeader(500)
-		log.Fatalf("Error with sending request to LLM")
+		http.Error(w, "Error with sending request to LLM", http.StatusInternalServerError)
+		return
 	}
 
 	w.WriteHeader(200)

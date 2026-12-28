@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"log"
 	"net/http"
 )
 
@@ -13,6 +14,7 @@ func main() {
 	if err != nil {
 		fmt.Println("Error with starting server.")
 	}
+	log.Fatal("Server successfully started")
 }
 
 //Data

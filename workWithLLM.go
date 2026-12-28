@@ -11,7 +11,10 @@ import (
 	"github.com/joho/godotenv"
 )
 
-func CreateReqToLLM(base64Image string) LLMRequest {
+func CreateReqToLLM(base64Str string) (LLMRequest, error) {
+	if base64Str == "" {
+		return LLMRequest{}, errors.New("Base64 string can`t be empty")
+	}
 	request := LLMRequest{
 		Model:       "ministral-8b-latest",
 		MaxTokens:   120,
@@ -19,7 +22,7 @@ func CreateReqToLLM(base64Image string) LLMRequest {
 		Messages: []Message{
 			{
 				Role:    "system",
-				Content: "Отвечай кратко, строго по делу максимум 1-2 предложениями.",
+				Content: "Отвечай кратко, строго по делу, максимум 1-2 предложениями.",
 			},
 			{
 				Role: "user",
@@ -31,14 +34,14 @@ func CreateReqToLLM(base64Image string) LLMRequest {
 					{
 						Type: "image_url",
 						Image: &ImageUrl{
-							Url: "data:image/jpeg;base64," + base64Image,
+							Url: "data:image/jpeg;base64," + base64Str,
 						},
 					},
 				},
 			},
 		},
 	}
-	return request
+	return request, nil
 }
 
 func GetAPIKey() (string, error) {
