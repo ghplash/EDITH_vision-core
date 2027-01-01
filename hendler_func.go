@@ -11,6 +11,8 @@ import (
 	_ "image/png"
 	"io"
 	"net/http"
+
+	"github.com/disintegration/imaging"
 )
 
 //Main input func
@@ -22,31 +24,46 @@ var base64_string string
 func POSTInputImage(w http.ResponseWriter, r *http.Request) {
 	body, err := ValidatePOSTHendler(w, r)
 	if err != nil {
+		fmt.Print(err)
 		w.WriteHeader(400)
+		return
 	}
-	base64_string = ImageToBytes(body)
 
 	picture, format, err = BytesToImage(body)
 	if err != nil {
+		fmt.Print(err)
 		http.Error(w, "Error making image from bytes", http.StatusInternalServerError)
+		return
+	}
+
+	var img image.Image = imaging.Resize(picture, 1024, 0, imaging.Linear)
+
+	base64_string, err = JPEGMakeBase64StrFromImage(img)
+	if err != nil {
+		fmt.Print(err)
+		w.Write([]byte("Error with making base64Str"))
+		w.WriteHeader(http.StatusInternalServerError)
 		return
 	}
 
 	req, err := CreateReqToLLM(base64_string)
 	if err != nil {
-		http.Error(w, "Error with creating LLMReq", http.StatusInternalServerError)
+		fmt.Print(err)
+		w.Write([]byte("Error with creating request to LLM"))
+		w.WriteHeader(http.StatusInternalServerError)
 		return
 	}
 	_, err = SendReqToLLM(req)
 	if err != nil {
-		http.Error(w, "Error with sending request to LLM", http.StatusInternalServerError)
+		fmt.Print(err)
+		w.Write([]byte("Error with sending req to LLM"))
+		w.WriteHeader(http.StatusInternalServerError)
 		return
 	}
 
 	w.WriteHeader(200)
 	w.Write([]byte("Soon we could send response from LLM"))
 
-	fmt.Printf("Format: %s, Size: %v\n", format, picture.Bounds())
 }
 
 func ValidatePOSTHendler(w http.ResponseWriter, r *http.Request) ([]byte, error) {
@@ -79,7 +96,14 @@ func BytesToImage(data []byte) (image.Image, string, error) {
 	return image, format, nil
 }
 
-func ImageToBytes(data []byte) string {
-	base64_str := base64.RawURLEncoding.EncodeToString(data)
-	return base64_str
+func JPEGMakeBase64StrFromImage(img image.Image) (string, error) {
+	var buf bytes.Buffer
+
+	err := imaging.Encode(&buf, img, imaging.JPEG, imaging.JPEGQuality(80))
+	if err != nil {
+		return "", err
+	}
+
+	base64_string = base64.StdEncoding.EncodeToString(buf.Bytes())
+	return base64_string, nil
 }

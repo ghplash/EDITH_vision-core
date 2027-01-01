@@ -4,6 +4,9 @@ import (
 	"bytes"
 	"encoding/json"
 	"errors"
+	_ "image/gif"
+	_ "image/jpeg"
+	_ "image/png"
 	"net/http"
 	"os"
 	"time"
@@ -62,7 +65,7 @@ func SendReqToLLM(request LLMRequest) (*http.Response, error) {
 	}
 
 	client := &http.Client{
-		Timeout: 5 * time.Second,
+		Timeout: 60 * time.Second,
 	}
 
 	req, err := http.NewRequest("POST", "https://api.mistral.ai/v1/chat/completions", bytes.NewBuffer(data))
@@ -75,7 +78,7 @@ func SendReqToLLM(request LLMRequest) (*http.Response, error) {
 		return nil, err
 	}
 
-	req.Header.Set("Content-Type", "aplicartion/json")
+	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("Authorization", "Bearer "+apiKey)
 
 	resp, err := client.Do(req)
@@ -83,6 +86,9 @@ func SendReqToLLM(request LLMRequest) (*http.Response, error) {
 		return nil, err
 	}
 	defer resp.Body.Close()
+	if resp.StatusCode >= 400 {
+		return nil, errors.New("Status code is not OK")
+	}
 
 	return resp, nil
 }

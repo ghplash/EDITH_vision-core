@@ -2,8 +2,8 @@ package main
 
 import (
 	"fmt"
-	"log"
 	"net/http"
+	"time"
 )
 
 func main() {
@@ -14,7 +14,6 @@ func main() {
 	if err != nil {
 		fmt.Println("Error with starting server.")
 	}
-	log.Fatal("Server successfully started")
 }
 
 //Data
@@ -22,6 +21,10 @@ func main() {
 const maxBytes = 5 << 20
 
 //Data structs
+
+var client = &http.Client{
+	Timeout: 60 * time.Second,
+}
 
 // Requesr to LLM
 type LLMRequest struct {
